@@ -1,6 +1,7 @@
 # Diabetes: Wem bieten wir vor der Entlassung zusätzliche Nachsorge an?
 
-Beispielprojekt zum Kurs Data Science (Karte 5, Klassifikation): So sieht ein fertiger Projektordner mit Webseite aus.
+Beispielprojekt zum Kurs Data Science (Karte 5, Klassifikation): So sieht ein fertiger Projektordner aus. Die Webseite
+zeigt mit Absicht nur das, was der Leitfaden für ihre drei Seiten verlangt.
 
 ## Frage
 
@@ -47,10 +48,10 @@ Krankenhaus kommt (`wiederaufnahme`, ja oder nein, Klassifikation).
 
 ## Screenshots
 
-Die Webseite hat links ein Menü mit vier Kapiteln, in der Reihenfolge des Vortrags: **Einstieg** (Zusatz für den
-Demo Day), **Daten**, **Erkenntnisse** und **Vorhersage**; die letzten drei sind die Seiten 1 bis 3 aus dem
-Leitfaden. Jede Seite passt im Vollbild (Taste F11) auf einen Bildschirm mit 1280 × 720 Pixeln, wie eine Folie. Es
-sind Gesundheitsdaten, deshalb zeigt die Webseite Anteile und Mittelwerte nur für Gruppen ab 20 Menschen.
+Die Webseite hat links ein Menü mit drei Kapiteln, den Seiten 1 bis 3 aus dem Leitfaden: **Daten**,
+**Erkenntnisse** und **Vorhersage**. Damit nichts gescrollt werden muss, verteilen sich Daten und Erkenntnisse auf
+mehrere Bildschirme; jeder passt im Vollbild (Taste F11) auf 1280 × 720 Pixel. Es sind Gesundheitsdaten,
+deshalb zeigt die Webseite Anteile und Mittelwerte nur für Gruppen ab 20 Menschen.
 
 ![Kapitel Daten](bilder/seite1.png)
 ![Kapitel Erkenntnisse](bilder/seite2.png)
@@ -74,8 +75,8 @@ die Webseite sehen will, startet gleich mit `streamlit run 3_app.py`. Findet der
 `python -m streamlit run 3_app.py`.
 
 Die Versionen in `requirements.txt` sind die, mit denen `modell.joblib` gespeichert wurde; `python -m pip freeze`
-zeigt sie an. Nicht in der Abgabe verlangt: das Kapitel Einstieg (für den Demo Day), `.streamlit/config.toml`
-(größere Schrift für den Beamer, keine Knöpfe für Entwickler) und `.gitignore` (nur für GitHub).
+zeigt sie an. Nicht in der Abgabe verlangt: `.streamlit/config.toml` (größere Schrift für den Beamer, keine
+Knöpfe für Entwickler) und `.gitignore` (nur für GitHub).
 
 ## KI
 
