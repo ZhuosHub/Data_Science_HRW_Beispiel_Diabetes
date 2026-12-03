@@ -20,7 +20,7 @@ verbindung.close()
 
 # ---------- wie in der Vorlage für Schritt 7 (Praktikum W8) ----------
 ziel = "wiederaufnahme"                                     # die Spalte, die vorhergesagt wird
-merkmale = ["age", "time_in_hospital", "num_medications"]   # die Eingabefelder von Seite 3
+merkmale = ["age", "time_in_hospital", "num_medications"]   # die Eingabefelder der Vorhersage
 positiv = 1                                                 # die gesuchte Klasse: 1 = ja (aus 1_daten.py, 2.2)
 # Ausgeschlossen ist laut Karte nur readmitted selbst – diese Spalte steht gar nicht in projekt.db
 

@@ -4,6 +4,6 @@
 Altersgruppe ohne Klammern,age,[70-80),70-80,lesbar in Grafik und Eingabefeld
 Verstorbene und ins Hospiz Entlassene entfernt,discharge_disposition_id,101 766 Zeilen,99 343 Zeilen,sie können nicht wiederkommen
 nur der erste Aufenthalt je Person,patient_nbr,99 343 Zeilen,69 990 Zeilen,jede Person zählt einmal
-Entlassung als Text,entlassung aus discharge_disposition_id,"Code, z. B. 1","Text, z. B. Discharged to home",für den Filter auf Seite 2
+Entlassung als Text,entlassung aus discharge_disposition_id,"Code, z. B. 1","Text, z. B. Discharged to home",für den Filter bei den Erkenntnissen
 nur nötige Spalten,alle,50 Spalten,5 Spalten,Grafiken und Modell brauchen nur diese
 ganze Tabelle,alle,"101 766 Zeilen, 374 017 fehlend","69 990 Zeilen, 2 474 fehlend",vorher: „?“ und „None“ (nicht gemessen); nachher: Entlassung „NULL“ (Code 18)

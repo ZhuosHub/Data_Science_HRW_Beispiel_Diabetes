@@ -24,7 +24,7 @@ Krankenhaus kommt (`wiederaufnahme`, ja oder nein, Klassifikation).
 - **Ergebnis von `1_daten.py`:** Tabelle `aufenthalte` in `app_daten/projekt.db`, eine Zeile je Person mit ihrem
   ersten Aufenthalt, 69 990 Zeilen, 5 Spalten. Verstorbene und ins Hospiz Entlassene sind entfernt: Sie können nicht
   wiederkommen. 9,0 % dieser Menschen kamen innerhalb von 30 Tagen wieder. Was beim Bereinigen geändert wurde, steht
-  in `app_daten/vorher_nachher.csv` und auf Seite 1 der Webseite.
+  in `app_daten/vorher_nachher.csv` und auf der Webseite im Kapitel Daten.
 
 ## Ablaufbild
 
@@ -47,12 +47,14 @@ Krankenhaus kommt (`wiederaufnahme`, ja oder nein, Klassifikation).
 
 ## Screenshots
 
-Vor Seite 1 hat die Webseite eine Seite **Einstieg** für den Demo Day: die Frage, drei Zahlen zu den Daten und das
-Ziel. Es sind Gesundheitsdaten, deshalb zeigt die Webseite Anteile und Mittelwerte nur für Gruppen ab 20 Menschen.
+Die Webseite hat links ein Menü mit vier Kapiteln, in der Reihenfolge des Vortrags: **Einstieg** (Zusatz für den
+Demo Day), **Daten**, **Erkenntnisse** und **Vorhersage**; die letzten drei sind die Seiten 1 bis 3 aus dem
+Leitfaden. Jede Seite passt im Vollbild (Taste F11) auf einen Bildschirm mit 1280 × 720 Pixeln, wie eine Folie. Es
+sind Gesundheitsdaten, deshalb zeigt die Webseite Anteile und Mittelwerte nur für Gruppen ab 20 Menschen.
 
-![Seite 1: Daten](bilder/seite1.png)
-![Seite 2: Erkenntnisse](bilder/seite2.png)
-![Seite 3: Vorhersage](bilder/seite3.png)
+![Kapitel Daten](bilder/seite1.png)
+![Kapitel Erkenntnisse](bilder/seite2.png)
+![Kapitel Vorhersage](bilder/seite3.png)
 
 ## Start
 
@@ -72,8 +74,8 @@ die Webseite sehen will, startet gleich mit `streamlit run 3_app.py`. Findet der
 `python -m streamlit run 3_app.py`.
 
 Die Versionen in `requirements.txt` sind die, mit denen `modell.joblib` gespeichert wurde; `python -m pip freeze`
-zeigt sie an. Nicht in der Abgabe verlangt: die Seite Einstieg (für den Demo Day), `.streamlit/config.toml` (größere
-Schrift, damit man die Webseite am Beamer gut lesen kann) und `.gitignore` (nur für GitHub).
+zeigt sie an. Nicht in der Abgabe verlangt: das Kapitel Einstieg (für den Demo Day), `.streamlit/config.toml`
+(größere Schrift für den Beamer, keine Knöpfe für Entwickler) und `.gitignore` (nur für GitHub).
 
 ## KI
 

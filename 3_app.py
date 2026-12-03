@@ -1,4 +1,6 @@
-# 3_app.py · Diabetes: Webseite mit Einstieg und drei Seiten – Daten, Erkenntnisse, Vorhersage
+# 3_app.py · Diabetes: Webseite für den Demo Day
+# Links ein Menü mit vier Kapiteln: Einstieg, Daten, Erkenntnisse, Vorhersage. Jede Seite passt auf einen Bildschirm,
+# wie eine Folie: Oben steht der Satz, den man dazu sagt, darunter die Grafik, die Tabelle oder die Eingabe.
 # Start im Projektordner:  streamlit run 3_app.py
 
 import sqlite3
@@ -8,16 +10,19 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
+FRAGE = "Wem bieten wir vor der Entlassung zusätzliche Nachsorge an?"   # die Frage des Projekts, wie in der README
 TABELLE = "aufenthalte"                                     # der Name der Tabelle in projekt.db
 MERKMALE = ["age", "time_in_hospital", "num_medications"]   # wie in 2_modell.py
 GEWAEHLT = "Random Forest (balanced)"                       # das Modell in modell.joblib, Name wie in testwerte.csv
 MINDESTENS = 20         # Gesundheitsdaten: Anteile und Mittelwerte nur für Gruppen ab 20 Menschen
+BEREINIGT = 5           # die ersten fünf Zeilen der Vorher-nachher-Tabelle gehören zum Bereinigen (1_daten.py, 2)
 
 GRAU = "#b4b4b4"        # alles, was nur zum Vergleich da ist
 ROT = "#b03a2e"         # das, worauf es ankommt
 SCHRIFT = 16            # Schriftgröße in den Grafiken, gut lesbar am Beamer
+HOEHE = 330             # Höhe der Grafiken: Überschrift, Filter und Grafik passen zusammen auf einen Bildschirm
 
-st.set_page_config(page_title="Diabetes · Wiederaufnahmen", layout="wide")
+st.set_page_config(page_title="Diabetes · Wiederaufnahmen", layout="wide", initial_sidebar_state="expanded")
 
 
 @st.cache_data              # nur einmal lesen, nicht bei jedem Klick
@@ -38,126 +43,172 @@ def zahl(x, stellen=0):
     return f"{x:,.{stellen}f}".replace(",", " ").replace(".", ",")
 
 
-# ====================================================================== Einstieg für den Demo Day (Zusatz)
-# Statt Folien: eine zusätzliche Seite für den Einstieg, mit der Frage und drei Zahlen zu den Daten
-def seite_einstieg():
-    daten = lade_daten()
-    st.title("Wem bieten wir vor der Entlassung zusätzliche Nachsorge an?")
-    st.markdown("**Für wen:** das Entlassmanagement eines Krankenhauses")
-    st.write("")
+# ====================================================================== Kapitel Einstieg (Zusatz für den Demo Day)
+# Statt Folien: zwei Seiten für den Einstieg, die Frage und die Daten
+def seite_frage():
+    st.title(FRAGE)
+    st.markdown("**Für wen:** das Entlassmanagement eines Krankenhauses · "
+                "**Vorhersage:** Kommt eine Person mit Diabetes innerhalb von 30 Tagen wieder?")
+    links, rechts = st.columns(2, gap="large")
+    with links.container(border=True):
+        st.subheader("Bei der Entlassung bekannt")
+        st.markdown("- Altersgruppe\n- Tage im Krankenhaus\n- Anzahl Medikamente")
+    with rechts.container(border=True):
+        st.subheader("Das sagen wir vorher")
+        st.markdown("Wiederaufnahme innerhalb von 30 Tagen: **ja** oder **nein**")
+    st.info("**Zum Beispiel:** eine Person zwischen 70 und 80, zwei Tage im Krankenhaus, 15 Medikamente. "
+            "Bieten wir ihr zusätzliche Nachsorge an?")
+
+
+def seite_datensatz():
+    ganz = pd.read_csv("app_daten/vorher_nachher.csv").iloc[-1]["vorher"]    # letzte Zeile: die ganze Tabelle vorher,
+    zeilen, fehlend = ganz.split(", ")                                       # „101 766 Zeilen, 374 017 fehlend“
+    st.title("Eine Zeile ist ein Aufenthalt im Krankenhaus")
     links, mitte, rechts = st.columns(3)
-    with links:
-        st.metric("Menschen mit Diabetes", zahl(len(daten)))
-    with mitte:
-        st.metric("in 30 Tagen wieder im Krankenhaus", f"{zahl(daten['wiederaufnahme'].mean() * 100, 1)} %")
-    with rechts:
-        st.metric("Angaben für die Vorhersage", str(len(MERKMALE)))
-    st.write("")
-    st.markdown("**Daten:** Aufenthalte in 130 Krankenhäusern in den USA, 1999 bis 2008. "
-                "Wir nehmen von jeder Person nur den ersten Aufenthalt.")
-    st.markdown("**Ziel:** Schon bei der Entlassung einschätzen, wer bald wiederkommt – aus Altersgruppe, "
-                "Tagen im Krankenhaus und Anzahl der Medikamente.")
-    st.markdown("**Gleich zeigen wir:** 1 Daten · 2 Erkenntnisse · 3 Vorhersage")
+    links.metric("Aufenthalte, 1999 bis 2008", zeilen.replace(" Zeilen", ""))
+    mitte.metric("fehlende Werte", fehlend.replace(" fehlend", ""))
+    rechts.metric("Krankenhäuser in den USA", "130")               # laut Beschreibung der Daten bei UCI
+    st.markdown("- **Quelle:** UCI Machine Learning Repository, Lizenz CC BY 4.0\n"
+                "- **Spalten:** Altersgruppe, Tage im Krankenhaus, Medikamente, Diagnosen, Codes wie die Entlassung\n"
+                "- **Zweite Quelle:** `IDS_mapping.csv` übersetzt die Codes der Entlassung in Text\n"
+                "- **Lücken:** „?“ steht für unbekannt, am häufigsten beim Gewicht\n"
+                "- **Achtung:** Eine Person kann mehrere Aufenthalte haben")
 
 
-# ====================================================================== Seite 1 · Daten
-def seite_daten():
-    daten = lade_daten()
-    st.title("Wem bieten wir vor der Entlassung zusätzliche Nachsorge an?")
-    st.markdown(f"**Für wen:** das Entlassmanagement eines Krankenhauses · "
-                f"**Daten:** {zahl(len(daten))} Menschen mit Diabetes, von jeder Person der erste Aufenthalt "
-                f"in einem von 130 US-Krankenhäusern, 1999 bis 2008 · "
-                f"**Vorhersage:** Kommt die Person innerhalb von 30 Tagen wieder? (ja oder nein)")
-    st.subheader("Ablauf")
-    st.image("bilder/ablauf.png", width=1000)
-    st.subheader("Vorher – nachher")
-    st.table(pd.read_csv("app_daten/vorher_nachher.csv"), hide_index=True)
+# ====================================================================== Kapitel Daten (im Leitfaden Seite 1)
+# Seite 1 zeigt laut Leitfaden die Frage, das Ablaufbild und die Vorher-nachher-Tabelle. Die Frage steht hier noch
+# einmal, damit das Kapitel auch ohne den Einstieg vollständig ist. Die Tabelle steht auf zwei Seiten, damit jede auf
+# einen Bildschirm passt
+def seite_ablauf():
+    st.title("Von den Rohdaten zur Webseite")
+    st.markdown(f"**Unsere Frage:** {FRAGE}")
+    st.image("bilder/ablauf.png")
 
 
-# ====================================================================== Seite 2 · Erkenntnisse
-def seite_erkenntnisse():
+def seite_bereinigen():
+    st.title("Was wir bereinigt haben")
+    st.table(pd.read_csv("app_daten/vorher_nachher.csv").iloc[:BEREINIGT], hide_index=True)
+
+
+def seite_verknuepfen():
+    st.title("Was wir verknüpft und gespeichert haben")
+    st.table(pd.read_csv("app_daten/vorher_nachher.csv").iloc[BEREINIGT:], hide_index=True)
+
+
+# ====================================================================== Kapitel Erkenntnisse (im Leitfaden Seite 2)
+# Je Grafik eine Seite. Der Satz mit dem Ergebnis ist die Überschrift der Seite (Schritt 6: Titel = Ergebnis).
+# Die Überschrift hängt vom Filter ab; deshalb hält st.empty() oben ihren Platz frei, bis sie feststeht
+def gefilterte_menschen():
+    """Filter unter der Überschrift: wohin die Menschen entlassen wurden, die vier häufigsten Ziele."""
     alle = lade_daten()
-    st.title("Erkenntnisse")
-
-    # Filter: wohin die Menschen entlassen wurden, die vier häufigsten Ziele
     ziele = alle["entlassung"].value_counts().index[:4].tolist()
     filter_spalte, anzahl_spalte = st.columns([1, 2], vertical_alignment="bottom")
     with filter_spalte:
         wahl = st.selectbox("Entlassen nach", ["Alle"] + ziele)
     daten = alle if wahl == "Alle" else alle[alle["entlassung"] == wahl]
     with anzahl_spalte:
-        st.markdown(f"**{zahl(len(daten))} Menschen** in den Grafiken. Anteile und Mittelwerte nur für Gruppen ab "
+        st.markdown(f"**{zahl(len(daten))} Menschen** in der Grafik. Anteile und Mittelwerte nur für Gruppen ab "
                     f"{MINDESTENS} Menschen.")
-    insgesamt = daten["wiederaufnahme"].mean() * 100
+    return daten
 
+
+def seite_vergleich():
+    ueberschrift = st.empty()
+    daten = gefilterte_menschen()
+    # Vergleich: Anteil der Wiederaufnahmen je Altersgruppe
+    insgesamt = daten["wiederaufnahme"].mean() * 100
+    je_alter = daten.groupby("age").agg(menschen=("wiederaufnahme", "count"),
+                                        quote=("wiederaufnahme", "mean")).reset_index()
+    je_alter = je_alter[je_alter["menschen"] >= MINDESTENS]
+    je_alter["quote"] = je_alter["quote"] * 100
+    oben = je_alter.loc[je_alter["quote"].idxmax()]
+    ueberschrift.title(f"Am häufigsten kommen Menschen mit {oben['age']} Jahren wieder: "
+                       f"{zahl(oben['quote'], 1)} %")
+    fig = px.bar(je_alter, x="age", y="quote",
+                 labels={"age": "Altersgruppe in Jahren", "quote": "Wiederaufnahmen in %"})
+    fig.update_traces(marker_color=[ROT if a == oben["age"] else GRAU for a in je_alter["age"]],
+                      texttemplate="%{y:.1f} %", textposition="outside", cliponaxis=False)   # Wert am Balken
+    fig.add_hline(y=insgesamt, line_dash="dash", line_color="#555555", line_width=2,
+                  annotation_text=f"insgesamt {zahl(insgesamt, 1)} %", annotation_position="top left")
+    fig.update_yaxes(range=[0, je_alter["quote"].max() * 1.2])            # Platz für die Werte oben
+    fig.update_layout(font_size=SCHRIFT, separators=", ", height=HOEHE, margin_t=10)
+    st.plotly_chart(fig)
+
+
+def seite_verteilung():
+    ueberschrift = st.empty()
+    daten = gefilterte_menschen()
+    # Verteilung: Tage im Krankenhaus
+    haelfte = daten["time_in_hospital"].median()
+    ueberschrift.title(f"Die Hälfte der Menschen bleibt höchstens {zahl(haelfte)} Tage im Krankenhaus")
+    fig = px.histogram(daten, x="time_in_hospital", labels={"time_in_hospital": "Tage im Krankenhaus"})
+    fig.update_traces(xbins=dict(start=0.5, end=14.5, size=1), marker_color=GRAU)   # ein Balken je ganzer Tag
+    fig.update_yaxes(title_text="Menschen", tickformat=",",                 # oben Platz für die Beschriftung
+                     range=[0, daten["time_in_hospital"].value_counts().max() * 1.2])
+    fig.add_vline(x=haelfte, line_color=ROT, line_width=3, annotation_text=f"Hälfte: {zahl(haelfte)} Tage",
+                  annotation_font_color=ROT)
+    fig.update_layout(font_size=SCHRIFT, separators=", ", height=HOEHE, margin_t=10)
+    st.plotly_chart(fig)
+
+
+def seite_zusammenhang():
+    ueberschrift = st.empty()
+    daten = gefilterte_menschen()
+    # Zusammenhang: mittlere Aufenthaltsdauer je Anzahl Medikamente. Die Mittelwerte in der Überschrift kommen aus
+    # allen Menschen, auch aus den kleinen Gruppen; geteilt wird am Median der Anzahl Medikamente
+    je_anzahl = daten.groupby("num_medications").agg(menschen=("time_in_hospital", "count"),
+                                                     tage=("time_in_hospital", "mean")).reset_index()
+    je_anzahl = je_anzahl[je_anzahl["menschen"] >= MINDESTENS]
+    grenze = daten["num_medications"].median()
+    viele = daten[daten["num_medications"] > grenze]["time_in_hospital"].mean()
+    wenige = daten[daten["num_medications"] <= grenze]["time_in_hospital"].mean()
+    ueberschrift.title(f"Mehr als {zahl(grenze)} Medikamente: im Mittel {zahl(viele, 1)} statt {zahl(wenige, 1)} "
+                       "Tage im Krankenhaus")
+    fig = px.scatter(je_anzahl, x="num_medications", y="tage",
+                     labels={"num_medications": "Anzahl Medikamente", "tage": "Tage (Mittelwert)"})
+    fig.update_traces(marker_color=ROT, marker_size=9)
+    fig.add_vline(x=grenze, line_dash="dash", line_color="#555555", line_width=2,
+                  annotation_text=f"{zahl(grenze)} Medikamente", annotation_position="top right")
+    fig.update_layout(font_size=SCHRIFT, separators=", ", height=HOEHE, margin_t=40)
+    st.plotly_chart(fig)
+
+
+# ====================================================================== Kapitel Vorhersage (im Leitfaden Seite 3)
+def seite_modellwahl():
+    daten = lade_daten()
+    testwerte = pd.read_csv("app_daten/testwerte.csv")
+    gewaehlt = testwerte[testwerte["Modell"] == GEWAEHLT].iloc[0]
+    knn = testwerte[testwerte["Modell"].str.startswith("kNN")].iloc[0]
+    st.title(f"Wir nehmen den {GEWAEHLT}")
     links, rechts = st.columns(2, gap="large")
     with links:
-        # Vergleich: Anteil der Wiederaufnahmen je Altersgruppe
-        je_alter = daten.groupby("age").agg(menschen=("wiederaufnahme", "count"),
-                                            quote=("wiederaufnahme", "mean")).reset_index()
-        je_alter = je_alter[je_alter["menschen"] >= MINDESTENS]
-        je_alter["quote"] = je_alter["quote"] * 100
-        oben = je_alter.loc[je_alter["quote"].idxmax()]
-        fig = px.bar(je_alter, x="age", y="quote",
-                     title=f"Am häufigsten kommen Menschen mit {oben['age']} Jahren wieder:<br>"
-                           f"{zahl(oben['quote'], 1)} %, insgesamt {zahl(insgesamt, 1)} %",
-                     labels={"age": "Altersgruppe in Jahren", "quote": "Wiederaufnahmen in %"})
-        fig.update_traces(marker_color=[ROT if a == oben["age"] else GRAU for a in je_alter["age"]],
-                          texttemplate="%{y:.1f} %", textposition="outside", cliponaxis=False)   # Wert am Balken
-        fig.add_hline(y=insgesamt, line_dash="dash", line_color="#555555", line_width=2,
-                      annotation_text=f"insgesamt {zahl(insgesamt, 1)} %", annotation_position="top left")
-        fig.update_yaxes(range=[0, je_alter["quote"].max() * 1.2])            # Platz für die Werte oben
-        fig.update_layout(font_size=SCHRIFT, separators=", ", height=640)
-        st.plotly_chart(fig)
-
+        st.subheader("Testwerte")
+        anzeige = testwerte.copy()
+        for spalte in ["Precision", "Recall"]:
+            anzeige[spalte] = anzeige[spalte].map(lambda x: "–" if pd.isna(x) else zahl(x, 3))
+        st.table(anzeige, hide_index=True)
+        st.markdown("Getestet mit 20 % der Menschen, zufällig gezogen.")
     with rechts:
-        # Verteilung: Tage im Krankenhaus
-        haelfte = daten["time_in_hospital"].median()
-        fig = px.histogram(daten, x="time_in_hospital",
-                           title=f"Die Hälfte der Menschen bleibt höchstens {zahl(haelfte)} Tage im Krankenhaus",
-                           labels={"time_in_hospital": "Tage im Krankenhaus"})
-        fig.update_traces(xbins=dict(start=0.5, end=14.5, size=1), marker_color=GRAU)   # ein Balken je ganzer Tag
-        fig.update_yaxes(title_text="Menschen", tickformat=",",                 # oben Platz für die Beschriftung
-                         range=[0, daten["time_in_hospital"].value_counts().max() * 1.2])
-        fig.add_vline(x=haelfte, line_color=ROT, line_width=3, annotation_text=f"Hälfte: {zahl(haelfte)} Tage",
-                      annotation_font_color=ROT)
-        fig.update_layout(font_size=SCHRIFT, separators=", ", height=310)
-        st.plotly_chart(fig)
-
-        # Zusammenhang: mittlere Aufenthaltsdauer je Anzahl Medikamente. Die Mittelwerte im Titel kommen aus allen
-        # Menschen, geteilt am Median der Anzahl Medikamente
-        je_anzahl = daten.groupby("num_medications").agg(menschen=("time_in_hospital", "count"),
-                                                         tage=("time_in_hospital", "mean")).reset_index()
-        je_anzahl = je_anzahl[je_anzahl["menschen"] >= MINDESTENS]
-        grenze = daten["num_medications"].median()
-        viele = daten[daten["num_medications"] > grenze]["time_in_hospital"].mean()
-        wenige = daten[daten["num_medications"] <= grenze]["time_in_hospital"].mean()
-        fig = px.scatter(je_anzahl, x="num_medications", y="tage",
-                         title=f"Mit mehr als {zahl(grenze)} Medikamenten im Mittel {zahl(viele, 1)} Tage "
-                               f"im Krankenhaus,<br>mit {zahl(grenze)} oder weniger {zahl(wenige, 1)} Tage",
-                         labels={"num_medications": "Anzahl Medikamente", "tage": "Tage (Mittelwert)"})
-        fig.update_traces(marker_color=ROT, marker_size=9)
-        fig.add_vline(x=grenze, line_dash="dash", line_color="#555555", line_width=2,
-                      annotation_text=f"{zahl(grenze)} Medikamente", annotation_position="top right")
-        fig.update_layout(font_size=SCHRIFT, separators=", ", height=310)
-        st.plotly_chart(fig)
+        st.subheader("Warum?")
+        st.markdown("- Welcher Fehler wiegt schwerer? Wer wiederkommt und übersehen wird, bekommt keine Nachsorge. "
+                    "Deshalb zählt vor allem der Recall.\n"
+                    f"- Recall: Der Random Forest erkennt {zahl(gewaehlt['Recall'] * 100)} % derer, die wiederkamen, "
+                    f"kNN {zahl(knn['Recall'] * 100, 1)} %, die Baseline niemanden.\n"
+                    f"- Precision: Von den Menschen, die er markiert, kamen {zahl(gewaehlt['Precision'] * 100, 1)} % "
+                    f"wieder, unter allen Menschen {zahl(daten['wiederaufnahme'].mean() * 100, 1)} %. Die Einschätzung "
+                    "ist also grob.")
 
 
-# ====================================================================== Seite 3 · Vorhersage
-def seite_vorhersage():
+def seite_einschaetzung():
     daten = lade_daten()
     modell = lade_modell()
-    testwerte = pd.read_csv("app_daten/testwerte.csv")
-    st.title("Vorhersage: Kommt die Person innerhalb von 30 Tagen wieder?")
-    st.write("Eine grobe Einschätzung aus drei Angaben, die bei der Entlassung feststehen.")
-
-    links, rechts = st.columns(2, gap="large")
-    with links:
-        st.subheader("Angaben bei der Entlassung")
-        gruppen = sorted(daten["age"].dropna().unique())                # alle Altersgruppen aus den Daten
-        alter = st.selectbox("Altersgruppe in Jahren", gruppen, index=gruppen.index("70-80"))
-        tage = st.slider("Tage im Krankenhaus", 1, 14, 2)
-        medikamente = st.slider("Anzahl Medikamente", 1, 80, 15)
+    st.title("Kommt die Person innerhalb von 30 Tagen wieder?")
+    # Die drei Eingabefelder stehen oben in einer Reihe: So hat die Auswahlliste der Altersgruppen darunter Platz
+    gruppen = sorted(daten["age"].dropna().unique())                # alle Altersgruppen aus den Daten
+    links, mitte, rechts = st.columns(3)
+    alter = links.selectbox("Altersgruppe in Jahren", gruppen, index=gruppen.index("70-80"))
+    tage = mitte.slider("Tage im Krankenhaus", 1, 14, 2)
+    medikamente = rechts.slider("Anzahl Medikamente", 1, 80, 15)
 
     eingabe = pd.DataFrame([{"age": alter, "time_in_hospital": tage, "num_medications": medikamente}])
     # Die Eingabe braucht dieselben 0/1-Spalten wie beim Lernen: an die Daten anhängen, get_dummies, letzte Zeile.
@@ -165,32 +216,26 @@ def seite_vorhersage():
     X_eingabe = pd.get_dummies(pd.concat([daten[MERKMALE], eingabe])).tail(1)
     antwort = modell.predict(X_eingabe)[0]
 
-    gewaehlt = testwerte[testwerte["Modell"] == GEWAEHLT].iloc[0]
     gruppe = daten[daten["age"] == alter]
-    with rechts:
-        st.subheader("Einschätzung")
-        if antwort == 1:
-            st.warning("**Erhöhtes Risiko:** zusätzliche Nachsorge anbieten")
-        else:
-            st.success("**Kein erhöhtes Risiko erkannt:** Nachsorge wie üblich")
-        st.write(f"Zum Vergleich: In der Altersgruppe {alter} kamen "
-                 f"{zahl(gruppe['wiederaufnahme'].mean() * 100, 1)} % innerhalb von 30 Tagen wieder.")
-        st.subheader("Testwerte")
-        anzeige = testwerte.copy()
-        for spalte in ["Precision", "Recall"]:
-            anzeige[spalte] = anzeige[spalte].map(lambda x: "–" if pd.isna(x) else zahl(x, 3))
-        st.table(anzeige, hide_index=True)
-        st.write(f"Recall: Von allen, die wirklich wiederkamen, erkennt das Modell "
-                 f"{zahl(gewaehlt['Recall'] * 100)} %. Precision: Von den Menschen mit „erhöhtem Risiko“ kamen "
-                 f"{zahl(gewaehlt['Precision'] * 100, 1)} % wieder, unter allen Menschen "
-                 f"{zahl(daten['wiederaufnahme'].mean() * 100, 1)} %. Die Einschätzung ist also grob.")
-        st.write("Getestet mit 20 % der Menschen, zufällig gezogen; gelernt mit den übrigen 80 %.")
+    if antwort == 1:                                             # darunter das Ergebnis
+        st.warning("**Erhöhtes Risiko:** zusätzliche Nachsorge anbieten")
+    else:
+        st.success("**Kein erhöhtes Risiko erkannt:** Nachsorge wie üblich")
+    st.markdown(f"Zum Vergleich: In der Altersgruppe {alter} kamen "
+                f"{zahl(gruppe['wiederaufnahme'].mean() * 100, 1)} % innerhalb von 30 Tagen wieder. "
+                "Die Einschätzung kommt aus nur drei Angaben und ist grob.")
 
 
-# ====================================================================== Navigation: Einstieg und drei Seiten
-seite = st.navigation([st.Page(seite_einstieg, title="Einstieg", default=True),
-                       st.Page(seite_daten, title="Daten", url_path="daten"),
-                       st.Page(seite_erkenntnisse, title="Erkenntnisse", url_path="erkenntnisse"),
-                       st.Page(seite_vorhersage, title="Vorhersage", url_path="vorhersage")],
-                      position="top")
+# ====================================================================== Menü links: vier Kapitel mit ihren Seiten
+seite = st.navigation({"Einstieg": [st.Page(seite_frage, title="Frage", default=True),
+                                    st.Page(seite_datensatz, title="Datensatz", url_path="datensatz")],
+                       "Daten": [st.Page(seite_ablauf, title="Ablauf", url_path="ablauf"),
+                                 st.Page(seite_bereinigen, title="Bereinigen", url_path="bereinigen"),
+                                 st.Page(seite_verknuepfen, title="Verknüpfen", url_path="verknuepfen")],
+                       "Erkenntnisse": [st.Page(seite_vergleich, title="Vergleich", url_path="vergleich"),
+                                        st.Page(seite_verteilung, title="Verteilung", url_path="verteilung"),
+                                        st.Page(seite_zusammenhang, title="Zusammenhang", url_path="zusammenhang")],
+                       "Vorhersage": [st.Page(seite_modellwahl, title="Modellwahl", url_path="modellwahl"),
+                                      st.Page(seite_einschaetzung, title="Einschätzung", url_path="einschaetzung")]},
+                      expanded=True)
 seite.run()
