@@ -1,0 +1,4 @@
+Modell,Precision,Recall
+"kNN (k = 5, skaliert)",0.07,0.005568814638027049
+Random Forest (balanced),0.1086452467704538,0.5218774860779634
+Baseline (häufigste Klasse),,0.0
