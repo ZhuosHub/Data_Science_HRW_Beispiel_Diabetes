@@ -27,17 +27,15 @@ positiv = 1                                                 # die gesuchte Klass
 daten = daten.dropna(subset=merkmale + [ziel])          # Zeilen mit fehlenden Werten fallen weg
 X = pd.get_dummies(daten[merkmale])                     # Textspalten (hier die Altersgruppe) werden zu 0/1-Spalten
 y = daten[ziel]
-# Zufällig trennen, denn es gibt kein Datum. Geschichtet (stratify=y): Lern- und Testdaten haben denselben Anteil
-# „ja“ wie alle Daten. Steht auf der Karte „zeitlich trennen“: wie in der Vorlage nach der Zeit sortieren,
-# shuffle=False und ohne stratify (so im Taxi-Beispiel)
+# Zufällig trennen, denn es gibt kein Datum. stratify=y: Lern- und Testdaten haben denselben Anteil „ja“.
+# Verlangt Ihre Karte „zeitlich trennen“, dann wie im Taxi-Beispiel
 X_lernen, X_testen, y_lernen, y_testen = train_test_split(
     X, y, test_size=0.2, random_state=0, stratify=y)
 print(f"{len(X_lernen)} Zeilen zum Lernen, {len(X_testen)} zum Testen, zufällig und geschichtet geteilt")
 print()
 
-# Wiederaufnahmen sind selten. class_weight="balanced" zählt jedes „ja“ beim Lernen so viel mehr,
-# dass beide Klassen gleich wichtig sind – sonst sagt der Random Forest fast immer „nein“ (W10).
-# max_depth=8: höchstens 8 Ebenen je Baum, so bleibt modell.joblib klein (3 MB statt 38 MB)
+# class_weight="balanced": Wiederaufnahmen sind selten, so zählt jedes „ja“ beim Lernen mehr. Sonst sagt der
+# Random Forest fast immer „nein“ (W10). max_depth=8 hält modell.joblib klein (3 MB statt 38 MB)
 # kNN misst Abstände, deshalb vorher skalieren: Sonst zählen die Medikamente (bis 81) mehr als die Tage (bis 14)
 modelle = {"kNN (k = 5, skaliert)": make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=5)),
            "Random Forest (balanced)": RandomForestClassifier(max_depth=8, class_weight="balanced", random_state=0),

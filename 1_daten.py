@@ -16,8 +16,8 @@ def zahl(x):
 # ====================================================================== 1 Lesen und verstehen
 aufenthalte = pd.read_csv("daten/diabetic_data.csv")          # eine Zeile = ein Aufenthalt im Krankenhaus
 
-# zweite Quelle: In IDS_mapping.csv stehen drei Tabellen untereinander. Wir brauchen die zweite,
-# die Codes der Entlassung (discharge_disposition_id): Kopfzeile in Zeile 11, darunter 30 Zeilen
+# zweite Quelle: IDS_mapping.csv hat drei Tabellen untereinander. Wir brauchen die zweite, die Codes der
+# Entlassung: Kopfzeile in Zeile 11, darunter 30 Zeilen
 entlassungen = pd.read_csv("daten/IDS_mapping.csv", skiprows=10, nrows=30)
 
 aufenthalte_roh = aufenthalte.copy()      # Zustand vorher, für die Vorher-nachher-Tabelle
@@ -58,13 +58,13 @@ zeilen = len(aufenthalte)
 aufenthalte = aufenthalte.merge(entlassungen, on="discharge_disposition_id", how="left", validate="many_to_one")
 assert len(aufenthalte) == zeilen       # keine Zeile verloren, keine doppelt
 
-# Nur die Spalten, die Grafiken und Modell brauchen. Die Webseite zeigt daraus nur Gruppen
+# Nur die Spalten, die Grafiken und Modell brauchen
 daten = aufenthalte[["age", "time_in_hospital", "num_medications", "entlassung", "wiederaufnahme"]]
 
 # ====================================================================== 4 Vorher-nachher-Tabelle
 fragezeichen = (aufenthalte_roh == "?").sum().sum()
 fehlend_vorher = aufenthalte_roh.isna().sum().sum() + fragezeichen     # „None“ (leer gelesen) und „?“
-ja =daten["wiederaufnahme"].mean() * 100
+ja = daten["wiederaufnahme"].mean() * 100
 vorher_nachher = pd.DataFrame([
     {"änderung": "„?“ als fehlender Wert", "spalte": "race, weight, payer_code u. a.",
      "vorher": f"{zahl(fragezeichen)} × „?“", "nachher": f"{zahl(fragezeichen)} fehlend",
