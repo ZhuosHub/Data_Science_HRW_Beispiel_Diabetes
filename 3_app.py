@@ -126,7 +126,8 @@ def seite_vorhersage():
         st.subheader("Einschätzung: kein erhöhtes Risiko erkannt")
 
     st.subheader("Testwerte")
-    st.table(pd.read_csv("app_daten/testwerte.csv").round(4).fillna("–"), hide_index=True)   # –: sagt nie „ja“
+    # Die Baseline sagt nie „ja“, ihre Precision fehlt: alles als Text, die Lücke als „–“
+    st.table(pd.read_csv("app_daten/testwerte.csv").round(4).astype(str).fillna("–"), hide_index=True)
 
 
 # ====================================================================== Menü links: drei Kapitel
