@@ -1,7 +1,7 @@
 # Diabetes: Wem bieten wir vor der Entlassung zusätzliche Nachsorge an?
 
 Beispielprojekt zum Kurs Data Science (Karte 5, Klassifikation). Die Webseite zeigt mit Absicht nur, was der
-Leitfaden verlangt.
+Leitfaden verlangt, dazu zwei Seiten für den Demo Day: Einstieg und Modellwahl.
 
 ## Frage
 
@@ -38,8 +38,9 @@ kommt (`wiederaufnahme`, ja oder nein).
 
 ## Screenshots
 
-Links im Menü stehen die drei Seiten aus dem Leitfaden; Seite 1 und 2 verteilen sich auf mehrere Bildschirme. Es
-sind Gesundheitsdaten, deshalb zeigen die Grafiken Anteile und Mittelwerte nur für Gruppen ab 20 Menschen.
+Links im Menü stehen der Einstieg, die drei Seiten aus dem Leitfaden und vor der Einschätzung die Modellwahl. Seite 1
+und 2 verteilen sich auf mehrere Bildschirme. Es sind Gesundheitsdaten, deshalb zeigen die Grafiken Anteile und
+Mittelwerte nur für Gruppen ab 20 Menschen.
 
 ![Seite 1, Daten](bilder/seite1.png)
 ![Seite 2, Erkenntnisse](bilder/seite2.png)
