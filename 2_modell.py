@@ -1,5 +1,5 @@
-# 2_modell.py · Diabetes: Wiederaufnahme vorhersagen – zwei Modelle und die Baseline auf Testdaten vergleichen,
-# ein Modell und die Testwerte speichern
+# 2_modell.py · Diabetes: Wiederaufnahme vorhersagen – mit Kreuzvalidierung auf den Lerndaten ein Modell wählen,
+# dann zwei Modelle und die Baseline einmal auf den Testdaten messen, das Modell und die Testwerte speichern
 # Start im Projektordner (nach 1_daten.py):  python 2_modell.py
 
 import sqlite3
@@ -9,7 +9,7 @@ import pandas as pd
 from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import precision_score, recall_score
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import cross_val_score, train_test_split
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
@@ -41,9 +41,20 @@ modelle = {"kNN (k = 5, skaliert)": make_pipeline(StandardScaler(), KNeighborsCl
            "Random Forest (balanced)": RandomForestClassifier(max_depth=8, class_weight="balanced", random_state=0),
            "Baseline (häufigste Klasse)": DummyClassifier(strategy="most_frequent")}
 
+# ---------- wählen (W9): Kreuzvalidierung auf den Lerndaten, die Testdaten bleiben liegen ----------
+# Welcher Fehler wiegt schwerer? Eine übersehene Wiederaufnahme wiegt schwerer als ein Nachsorge-Angebot zu viel.
+# Deshalb zählt der Recall
+for name in ["kNN (k = 5, skaliert)", "Random Forest (balanced)"]:
+    recall = cross_val_score(modelle[name], X_lernen, y_lernen, cv=5, scoring="recall")
+    precision = cross_val_score(modelle[name], X_lernen, y_lernen, cv=5, scoring="precision")
+    print(f"{name:28s} Kreuzvalidierung  Precision: {precision.mean():.3f}   Recall: {recall.mean():.3f}")
+print()
+# Gewählt: der Random Forest. Er findet gut die Hälfte der Wiederaufnahmen, kNN fast keine, bei gleicher Precision
+
+# ---------- einmal testen: die Modelle und die Baseline, an der Wahl ändert das nichts ----------
 ergebnisse = []
 for name, model in modelle.items():
-    model.fit(X_lernen, y_lernen)                        # lernen
+    model.fit(X_lernen, y_lernen)                        # lernen, mit allen Lerndaten
     geraten = model.predict(X_testen)                    # die Testdaten vorhersagen
     recall = recall_score(y_testen, geraten, pos_label=positiv)
     if (geraten == positiv).sum() == 0:
@@ -52,13 +63,11 @@ for name, model in modelle.items():
         precision = precision_score(y_testen, geraten, pos_label=positiv)
         text = f"{precision:.3f}"
     ergebnisse.append({"Modell": name, "Precision": precision, "Recall": recall})
-    print(f"{name:28s} Precision: {text}   Recall: {recall:.3f}")
+    print(f"{name:28s} Test              Precision: {text}   Recall: {recall:.3f}")
 testwerte = pd.DataFrame(ergebnisse)                     # die Tabelle der Testwerte
 
 # ---------- speichern (W10) ----------
 testwerte.to_csv("app_daten/testwerte.csv", index=False)
-# Gewählt: der Random Forest. Welcher Fehler wiegt schwerer? Eine übersehene Wiederaufnahme wiegt schwerer als ein
-# Nachsorge-Angebot zu viel. Deshalb zählt der Recall, und den höchsten hat der Random Forest
 joblib.dump(modelle["Random Forest (balanced)"], "app_daten/modell.joblib")
 print()
 print("gespeichert: app_daten/modell.joblib (Random Forest) · app_daten/testwerte.csv")

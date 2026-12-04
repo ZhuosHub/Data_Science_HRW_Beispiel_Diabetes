@@ -27,11 +27,11 @@ kommt (`wiederaufnahme`, ja oder nein).
 
 ## Ergebnis
 
+- **Wir nehmen den Random Forest, weil** er in der Kreuzvalidierung auf den Lerndaten gut die Hälfte der
+  Wiederaufnahmen findet (Recall 0,526), kNN fast keine (0,007), bei gleicher Precision (je 0,110). Auf den Recall
+  kommt es an, denn eine übersehene Wiederaufnahme wiegt schwerer als ein Nachsorge-Angebot zu viel.
 - **Testwerte:** Random Forest Recall 0,522 und Precision 0,109; kNN Recall 0,006 und Precision 0,070; Baseline
   (immer „nein“) Recall 0 und keine Precision, weil sie nie „ja“ sagt.
-- **Wir nehmen den Random Forest, weil** er den höchsten Recall hat: Er erkennt gut die Hälfte der Menschen, die
-  wiederkommen. Auf den Recall kommt es an, denn eine übersehene Wiederaufnahme wiegt schwerer als ein
-  Nachsorge-Angebot zu viel.
 - **Für die Frage:** Nachsorge für alle Markierten erreicht gut die Hälfte derer, die wiederkommen. Von den Markierten
   kommen aber nur 10,9 % wieder, kaum mehr als die 9,0 % insgesamt. Aus drei Angaben gelingt nur eine grobe
   Einschätzung.
