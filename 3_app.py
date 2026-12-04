@@ -3,6 +3,7 @@
 # Links ein Menü: Einstieg, dann Daten (Seite 1), Erkenntnisse (Seite 2), Vorhersage (Seite 3, davor die Modellwahl).
 # Damit nichts gescrollt werden muss, verteilen sich Seite 1 und Seite 2 auf mehrere Bildschirme.
 # Start im Projektordner:  streamlit run 3_app.py
+# Für Ihr Projekt: Ändern Sie jede Stelle mit ANPASSEN, der Rest darf bleiben
 
 import sqlite3
 
@@ -11,14 +12,14 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
-FRAGE = "Wem bieten wir vor der Entlassung zusätzliche Nachsorge an?"   # die Frage des Projekts, wie in der README
-TABELLE = "aufenthalte"                                     # der Name der Tabelle in projekt.db
-MERKMALE = ["age", "time_in_hospital", "num_medications"]   # wie in 2_modell.py
-MINDESTENS = 20         # Gesundheitsdaten: Die Webseite zeigt nur Gruppen ab 20 Menschen (Karte 5)
-BEREINIGT = 5           # die ersten fünf Zeilen der Vorher-nachher-Tabelle gehören zum Bereinigen
+FRAGE = "Wem bieten wir vor der Entlassung zusätzliche Nachsorge an?"   # ANPASSEN: Ihre Frage, wie in der README
+TABELLE = "aufenthalte"                                     # ANPASSEN: Name der Tabelle in projekt.db
+MERKMALE = ["age", "time_in_hospital", "num_medications"]   # ANPASSEN: wie merkmale in 2_modell.py
+MINDESTENS = 20         # ANPASSEN: kleinere Gruppen zeigt die Webseite nicht (Karte 5: Gesundheitsdaten)
+BEREINIGT = 5           # ANPASSEN: so viele Zeilen der Vorher-nachher-Tabelle gehören zum Bereinigen
 HOEHE = 330             # Höhe der Grafiken: Filter und Grafik passen zusammen auf einen Bildschirm
 
-st.set_page_config(page_title="Diabetes · Wiederaufnahmen", layout="wide")
+st.set_page_config(page_title="Diabetes · Wiederaufnahmen", layout="wide")   # ANPASSEN: Titel im Browser-Tab
 
 
 def lade_daten():
@@ -34,7 +35,7 @@ def zahl(x, stellen=0):
 
 
 # ====================================================================== Einstieg (Demo Day)
-# Frage und Daten kurz vorstellen. Der Leitfaden erlaubt dafür Folien oder diese zusätzliche Seite
+# ANPASSEN: Ihre Frage und Ihre Daten. Der Leitfaden erlaubt dafür Folien oder diese zusätzliche Seite
 def seite_einstieg():
     daten = lade_daten()
     st.title(FRAGE)
@@ -69,6 +70,7 @@ def seite_verknuepfen():
 # ====================================================================== Seite 2 · Erkenntnisse
 # Drei Grafiken, je ein Bildschirm, alle mit demselben Filter. Der Titel jeder Grafik ist ein Satz mit dem Ergebnis,
 # ausgerechnet aus den gefilterten Daten
+# ANPASSEN: Spalte und Name des Filters, wie viele Werte zur Auswahl stehen, „Menschen“
 def gefilterte_daten():
     """Filter: wohin die Menschen entlassen wurden (Text aus der zweiten Quelle), die vier häufigsten Ziele."""
     alle = lade_daten()
@@ -79,6 +81,7 @@ def gefilterte_daten():
     return daten
 
 
+# ANPASSEN: Spalten, Titelsatz und Achsen für Ihren Vergleich
 def seite_vergleich():
     st.title("Vergleich")
     daten = gefilterte_daten()
@@ -93,6 +96,7 @@ def seite_vergleich():
     st.plotly_chart(fig)
 
 
+# ANPASSEN: Spalte, Klassen (nbins), Titelsatz und Achsen für Ihre Verteilung
 def seite_verteilung():
     st.title("Verteilung")
     daten = gefilterte_daten()
@@ -104,6 +108,7 @@ def seite_verteilung():
     st.plotly_chart(fig)
 
 
+# ANPASSEN: Spalten, Titelsatz und Achsen für Ihren Zusammenhang
 def seite_zusammenhang():
     st.title("Zusammenhang")
     daten = gefilterte_daten()
@@ -123,6 +128,7 @@ def seite_zusammenhang():
 
 # ====================================================================== Seite 3 · Vorhersage
 # Davor die Modellwahl für den Demo Day. Seite 3 selbst: Eingabefelder, Vorhersage von modell.joblib, Testwerte
+# ANPASSEN: Ihre Abwägung, Ihre Werte aus der Ausgabe von 2_modell.py, Ihre Begründung
 def seite_modellwahl():
     st.title("Warum der Random Forest?")
     st.markdown("**Welcher Fehler wiegt schwerer?** Eine übersehene Wiederaufnahme wiegt schwerer als ein "
@@ -135,6 +141,7 @@ def seite_modellwahl():
                 "keine, bei gleicher Precision.")
 
 
+# ANPASSEN: Titel, je Merkmal ein Eingabefeld, die Zeile eingabe, der Satz zur Vorhersage
 def seite_vorhersage():
     daten = lade_daten()
     modell = joblib.load("app_daten/modell.joblib")
